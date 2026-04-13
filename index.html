@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For You</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500&family=Dancing+Script:wght@500&family=Space+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b0d17;
+            color: #d1d1d1;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+        }
+
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(to right, #e5989b, #ffb4a2);
+            z-index: 100;
+            width: 0%;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .content-box {
+            max-width: 650px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            padding: 50px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            color: #ffb4a2;
+            margin-bottom: 25px;
+        }
+
+        p {
+            line-height: 1.8;
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        span.highlight {
+            color: #e5989b;
+            font-weight: 500;
+        }
+
+        /* Music Section Styling */
+        .music-player {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px dashed #6d6875;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .disc {
+            width: 60px;
+            height: 60px;
+            background: #2d2323;
+            border-radius: 50%;
+            border: 2px solid #ffb4a2;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty Space Section */
+        .explanation-space {
+            width: 100%;
+            min-height: 200px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 180, 162, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+            text-align: left;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: #ffb4a2;
+            position: relative;
+        }
+
+        .explanation-space::before {
+            content: "MESSAGE_START";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: #0b0d17;
+            padding: 0 10px;
+            font-size: 0.7rem;
+        }
+
+        .explanation-space::after {
+            content: "MESSAGE_END";
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            background: #0b0d17;
+            padding: 0 10px;
+            font-size: 0.7rem;
+        }
+
+        .play-button {
+            margin-top: 10px;
+            padding: 10px 25px;
+            background: #ffb4a2;
+            color: #0b0d17;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .play-button:hover {
+            background: #e5989b;
+            transform: scale(1.05);
+        }
+
+        .spinning {
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .heart-icon {
+            font-size: 50px;
+            color: #ffb4a2;
+            margin-top: 20px;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            font-size: 0.85rem;
+            color: #6d6875;
+            animation: bounce 2s infinite;
+        }
+
+        /* Mobile-Specific Fixes */
+@media (max-width: 600px) {
+    .content-box {
+        padding: 30px 20px;
+        width: 92%;
+    }
+    h1 { font-size: 2.2rem; }
+    p { font-size: 1.05rem; }
+    
+    .music-player {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+    }
+    
+    .disc {
+        width: 80px;
+        height: 80px;
+    }
+
+    .explanation-space {
+        min-height: 150px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Touch-friendly Play Button */
+.play-button {
+    margin-top: 10px;
+    padding: 12px 30px;
+    background: #ffb4a2;
+    color: #0b0d17;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: 0.3s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.spinning {
+    animation: rotate 4s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+    </style>
+</head>
+<body>
+
+    <div id="progress"></div>
+    <div class="stars-container"></div>
+
+    <section>
+        <div class="content-box">
+            <h1>Hey...</h1>
+            <p>I know everything feels heavy right now. This is just a safe space for you.</p>
+            <p>Scroll slowly. There's no rush.</p>
+        </div>
+        <div class="scroll-hint">Keep scrolling...</div>
+    </section>
+    
+
+    <section id="music">
+    <div class="content-box">
+        <h1>A Song for You</h1>
+        <p>Sometimes when words fail, music helps. I chose this because it feels like the calm after the storm.</p>
+        
+        <div class="music-player" style="display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 30px; padding: 20px;">
+            <div class="disc" id="disc"></div>
+            <div style="text-align: left; margin-left: 20px;">
+                <p style="margin: 0; font-size: 0.9rem; color: #ffb4a2;">Press play to listen...</p>
+                <button id="playBtn" class="play-button" onclick="toggleMusic()">▶ Play Song</button>
+            </div>
+        </div>
+
+        <audio id="myAudio" src="Until_I_Found_You.mp3" preload="auto"></audio>
+
+        <p style="margin-top: 20px; font-size: 0.9rem; font-style: italic;">
+            "I wish I could just call you and fix this with a voice, but until then, let these melodies speak for me."
+        </p>
+    </div>
+</section>
+
+    <section>
+        <div class="content-box">
+            <h1>The Small Things</h1>
+            <p>About the birthday code... I wasn't upset about the reaction. I just wanted to do something for you. If it felt like "not enough" or "too much," <span class="highlight">that's okay.</span></p>
+            <p>I don't need fireworks. I just want to know you're smiling.</p>
+        </div>
+
+
+        <section>
+        <div class="content-box">
+            <h1>You are Enough</h1>
+            <p>Please stop calling yourself a bad friend. You're not. You noticed my behavior changing, you noticed when I went quiet—<span class="highlight">that is care.</span></p>
+            <p>Just because you don't write paragraphs doesn't mean you don't feel things deeply. I see you.</p>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-box">
+            <h1>Breathe</h1>
+            <p>I hate that you went offline feeling hurt and "not okay." I wanted to be your safe place, but instead, I added to your stress.</p>
+            <p><span class="highlight">I'm so incredibly sorry for that.</span> Please, just breathe. No pressure to reply today.</p>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-box">
+            <h1>I'm Staying</h1>
+            <p>Arguments and misunderstandings are just bumps in the road. They don't change how much I value you.</p>
+            <p>I'm not going anywhere. <span class="highlight">We are still us.</span></p>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-box">
+            <h1>The Part That Hurts Most</h1>
+            <p>I wish I could just video call you or voice call you right now instead of sending these texts... I wish I could just hear your voice and make everything okay instantly.</p>
+            <p><span class="highlight">But I can't... and I am reallllyyyy sorrrrryyyyyyyyyyyyyyyyyyyyyyyy for that.</span> I hate that we have to use words when a simple conversation could fix this.</p>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-box">
+            <h1>Distance...</h1>
+            <p>I wish i could just video called u or voice call u but i cant and i m reallllyyyy sorrrrryyyyyyyyyyyyyyyyyyyyyyyy for that.</p>
+            <p><span class="highlight">I hate that we have to use screens when I just want to make you smile for real.</span></p>
+        </div>
+    </section>
+
+    <section>
+        <div class="content-box">
+            <h1>My Own Noise</h1>
+            <p>A lot of what I wrote came from my own overthinking. I connect dots that aren't there. I make things heavier because I'm scared of losing what we have.</p>
+            <p><span class="highlight">I am so sorry for projecting my own fears onto you.</span> That wasn't fair.</p>
+        </div>
+    </section>
+
+    <section class="last-page">
+        <div class="content-box">
+            <h1>Rest Well</h1>
+            <p>Close your eyes. Forget the weight of the world for a bit. Focus on your exams and your peace.</p>
+            <p>I'll be here when you wake up. Whenever you're ready, I'm ready to listen. Sleep well.</p>
+            <div class="heart-icon">♥</div>
+        </div>
+    </section>
+
+    <section id="personal-note">
+        <div class="content-box">
+            <h1>A Personal Note</h1>
+            <p>I wanted to leave this space here to explain things in my own way...</p>
+            
+            <div class="explanation-space">
+               
+
+I chose this song because, in a way, it says things I’m not able to express properly right now. Not in a romantic sense, but in the feeling of realizing someone’s value a little more clearly after things get messy. Like when you don’t fully understand what something means to you until you almost feel it slipping or getting distant. 
+
+When the line "I would never fall in love again until I found her" comes, I don’t take it literally, it just feels like that moment of clarity, where you realize that not every connection is replaceable, and some people actually matter in a way you didn’t fully put into words before. That’s what it feels like to me right now, not love, but importance. 
+
+And the part "I’d never let you go again"… that’s the one that hits the most. Not as a big promise or something dramatic, but in a simple, honest way, that I don’t want to be careless with this friendship again. I don’t want to be the reason you feel ignored, unheard, or like your efforts don’t matter. I know I can’t be perfect, but I can be more aware, more understanding, and more present than I was. 
+
+Also, the soft and calm tone of the song just feels like how I wish things to be between us, simple, normal, without all this heaviness or confusion. Not forced, not complicated… just real and easy. 
+
+This song, for me, is more about realization than anything else. Realizing what I have, realizing where I went wrong, and not wanting to repeat that again. Not wanting to lose something meaningful just because I didn’t handle things the right way at the right time.
+
+So yeah… I chose this because it quietly says what I’m trying to, that I value you, I mean what I say, and even if I messed up in expressing things, I don’t want to let things feel like this again.” 
+            </div>
+            
+            <p style="margin-top: 20px;">Take all the time you need to read it.</p>
+        </div>
+    </section>
+
+    <section style="background: linear-gradient(to bottom, transparent, #2d2323);">
+        <div class="content-box">
+            <h1>Rest Well</h1>
+            <p>Go offline. Breathe. You aren't a bad friend, and we aren't broken.</p>
+            <p>I'll be here whenever you wake up. Sleep well.</p>
+            <div class="heart-icon">♥</div>
+        </div>
+    </section>
+
+    <script>
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("progress").style.width = scrolled + "%";
+        };
+
+        /* REPLACEMENT JAVASCRIPT */
+let isPlaying = false;
+const audio = document.getElementById('myAudio');
+const disc = document.getElementById('disc');
+const playBtn = document.getElementById('playBtn');
+
+function toggleMusic() {
+    if (isPlaying) {
+        audio.pause();
+        playBtn.innerText = "▶ Play Song";
+        disc.classList.remove('spinning');
+    } else {
+        // Mobile browsers require a promise-based play trigger
+        let playPromise = audio.play();
+
+        if (playPromise !== undefined) {
+            playPromise.then(_ => {
+                playBtn.innerText = "⏸ Pause Song";
+                disc.classList.add('spinning');
+            }).catch(error => {
+                console.log("Playback failed. Make sure the link is a direct .mp3 URL.");
+                alert("Music is loading or link is broken. Try again in 2 seconds.");
+            });
+        }
+    }
+    isPlaying = !isPlaying;
+}
+
+// Update scroll progress bar
+window.onscroll = function() {
+    var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    var scrolled = (winScroll / height) * 100;
+    document.getElementById("progress").style.width = scrolled + "%";
+};
+    </script>
+</body>
+</html>
